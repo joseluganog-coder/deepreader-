@@ -1,0 +1,23 @@
+name: DeepReader ARM64
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-dev libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev libfreetype6-dev fonts-dejavu-core
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip setuptools wheel
+          .venv/bin/pip install --no-binary pygame pygame
+          .venv/bin/pip install pymupdf pillow pyinstaller
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf .
+          .venv/bin/pyinstaller --noconfirm --onedir --name deepreader --collect-all pymupdf --add-data 'DejaVuSans.ttf:.' reader.py
+          cp -a dist/deepreader/. package/tools/deepreader/
+          chmod +x package/tools/DeepReader.sh package/tools/deepreader/deepreader
+          file package/tools/deepreader/deepreader
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeepReader-1.1-ARM64
+          path: package/
